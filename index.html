@@ -197,7 +197,7 @@ function update(dt){
 function napTick(dt){const n=S.nap;if(!n)return;n.t+=dt;n.gm+=dt*RATE;
   if(n.st==='falling'&&n.t>1.2)n.st='asleep';
   if(n.st==='asleep'){S.energy=Math.min(100,S.energy+11*dt);n.deep=Math.min(1,n.deep+dt/9);S.stats.deep=Math.max(S.stats.deep,n.deep)}
-  if(n.gm>=5){n.gm-=5;if(n.st!=='woke')S.stats.woken++;n.st='woke';n.deep=0;const l=pick(BARGE);S.barge={t:2.6,l};toast(clock(S.min)+'. Coworker barges in: "'+l+'"',1)}}
+  if(n.gm>=5){n.gm-=5;if(n.st!=='woke')S.stats.woken++;n.st='woke';n.deep=0;const l=pick(BARGE);S.barge={t:2.6,l};toast(clock(S.min)+'. Tottenham barges in: "'+l+'"',1)}}
 
 function move(dt){
   const p=S.p,v=view();let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);
@@ -280,7 +280,7 @@ function actState(){if(S.phase!=='play'||paused||S.down||S.scene!=='wh')return n
   const l=bestSnack();return l?['Sneak a '+P[l.k].sn,'snack',S.sugar<80]:null}
 act.addEventListener('pointerdown',e=>e.stopPropagation());
 act.addEventListener('click',()=>{const a=actState();if(!a)return;
-  if(a[1]==='nap'){if(!S.nap){S.nap={st:'falling',t:0,gm:0,deep:0};Object.assign(S.p,{x:80,y:67,vx:0,vy:0,face:1});hint('Eyes closed. Someone comes in every 5 minutes.')}else{S.nap.st='falling';S.nap.t=0}}
+  if(a[1]==='nap'){if(!S.nap){S.nap={st:'falling',t:0,gm:0,deep:0};Object.assign(S.p,{x:80,y:67,vx:0,vy:0,face:1});hint('Eyes closed. Tottenham comes in every 5 minutes.')}else{S.nap.st='falling';S.nap.t=0}}
   else if(a[1]==='up')S.nap=null;else snack();hudT=0});
 
 function end(why){S.phase='over';S.why=why;hold=null;if(S.shipped>best){best=S.shipped;try{localStorage.setItem('oer-best',best)}catch(e){}}showOver()}
@@ -290,12 +290,12 @@ function showTitle(){ov.hidden=false;ov.innerHTML=`<div class="card"><h2>Office 
   <li><b>Hold and drag</b> to walk. You follow your thumb (arrow keys work too).</li>
   <li>Stand at a <b>glowing rack</b> to pick. Full order goes to <b>Pack</b>.</li>
   <li>Every coworker stunt drops your <b>blood sugar</b>. Sneak a snack off the order. Now it's short.</li>
-  <li>Tired? <b>Nap on the toilet.</b> Someone barges in every 5 minutes.</li>
+  <li>Tired? <b>Nap on the toilet.</b> Tottenham barges in every 5 minutes.</li>
   <li>The break room has cameras. Three write-ups and you're fired.</li>
   <li>Every door leads to the woods.</li></ul>
   <button class="btn" id="go">Clock in</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
 function showOver(){const s=S.stats,f=S.why==='fired',times=n=>n===1?'once':n+' times';ov.hidden=false;
-  const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Woken up on the toilet',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed"',s.snacks],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
+  const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Times Tottenham woke you up',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed"',s.snacks],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
   const sub=f?`Fired at ${clock(S.min)}. Eyebrows is already eyeing your locker.`:S.shipped>=QUOTA?'Clocked out at 4:30. Made quota. Same thing tomorrow.':`Clocked out at 4:30. Missed quota by ${QUOTA-S.shipped}. Same thing tomorrow.`;
   ov.innerHTML=`<div class="card"><h2>${f?"You're fired":'Shift over'}</h2><p class="sub">${sub}</p><dl class="stats">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><button class="btn" id="go">Clock in again</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
 $('pz').onclick=()=>{if(S.phase==='play')setPause(!paused);hudT=0};
@@ -426,7 +426,7 @@ function drawWH(v){const s=v.s;ensureCache(s);X.drawImage(cache,0,0,WW,WH);
   const J=S.npc.jam,B=S.npc.brw,ppl=[[p.x,p.y,me],[J.x,J.y,{...JAM,face:J.face,walk:J.path.length?J.walk:0}],[B.x,B.y,{...BRW,face:B.face,walk:B.path.length?B.walk:0}]];
   if(S.barge)ppl.push([75,178,{...BRG,face:-1}]);
   ppl.sort((a,b)=>a[1]-b[1]).forEach(q=>person(q[0],q[1],q[2]));
-  if(J.say)bubble(s,J.x,J.y-58,'Jamal: '+J.say.txt,WW);if(B.say)bubble(s,B.x,B.y-58,'Eyebrows: '+B.say.txt,WW);if(S.barge)bubble(s,75,124,S.barge.l,WW);
+  if(J.say)bubble(s,J.x,J.y-58,'Jamal: '+J.say.txt,WW);if(B.say)bubble(s,B.x,B.y-58,'Eyebrows: '+B.say.txt,WW);if(S.barge)bubble(s,75,124,'Tottenham: '+S.barge.l,WW);
   if(S.keysOut)bubble(s,262,722,'No keys',WW);if(S.down)bubble(s,p.x,p.y-40,S.down.w==='crash'?'…sugar…':'zzz',WW)}
 function woods(){const w=S.woods;if(WC&&WC.seed===w.seed)return WC;const r=rng(w.seed),patch=[],tuft=[],trees=[],deco=[];
   for(let i=0;i<70;i++)patch.push({x:r()*WD,y:r()*WD,rx:50+r()*130,ry:30+r()*80,a:r()*3,c:r()<.5?'#4a8a42':'#346a33'});
