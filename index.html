@@ -20,18 +20,20 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--kraft);color:var(--ink);font:15px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.label{background:var(--label);border:2px solid var(--ink);border-radius:8px;padding:10px 12px 12px;display:grid;gap:9px;box-shadow:4px 4px 0 var(--kraft2)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.clock{flex:none}
-h1{flex:1;margin:0;font:900 clamp(26px,6.4vw,38px)/.9 'Big Shoulders Stencil Display',Impact,sans-serif;text-transform:uppercase}
-.clock{text-align:right;line-height:1.05}
-.clock span{display:block;font:800 25px/1 'Big Shoulders Text',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.clock small{font-size:13px;color:var(--muted);white-space:nowrap}
-.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ml{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-bottom:3px}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+.label{background:var(--label);border:2px solid var(--ink);border-radius:8px;padding:7px 10px 8px;display:grid;gap:6px;box-shadow:3px 3px 0 var(--kraft2)}
+.top{display:flex;align-items:center;gap:10px}
+h1{flex:1;margin:0;font:900 19px/1 'Big Shoulders Stencil Display',Impact,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.clk{font:800 18px/1 'Big Shoulders Text',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wu{display:flex;gap:3px}
+.wu i{width:12px;height:12px;border:2px solid var(--ink);border-radius:2px}
+.wu i.on{background:var(--red)}
+.mini{font:700 13px Archivo,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;padding:2px 10px;min-height:30px;cursor:pointer}
+.mini:disabled{opacity:.4}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ml{display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:1.1;margin-bottom:2px}
 .ml b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{position:relative;height:14px;border:2px solid var(--ink);border-radius:4px;background:#fff;overflow:hidden}
+.bar{position:relative;height:10px;border:2px solid var(--ink);border-radius:3px;background:#fff;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--lime);border-right:2px solid var(--ink);transition:width .2s}
 .m.low .bar i{background:var(--orange)}
 .m.low .ml b{color:var(--red)}
@@ -40,30 +42,20 @@ h1{flex:1;margin:0;font:900 clamp(26px,6.4vw,38px)/.9 'Big Shoulders Stencil Dis
 .bar.sug i{width:5px;background:var(--ink);border:0;transform:translateX(-50%);transition:left .2s}
 .m.hit .bar{animation:hit .5s}
 @keyframes hit{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.row{display:flex;align-items:center;gap:14px;font-size:14px;flex-wrap:wrap}
-.row b{font-weight:800;font-variant-numeric:tabular-nums}
-.wu{display:flex;align-items:center;gap:4px}
-.wu i{width:13px;height:13px;border:2px solid var(--ink);border-radius:2px;display:inline-block}
-.wu i.on{background:var(--red)}
-.mini{margin-left:auto;font:700 14px Archivo,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;padding:4px 12px;min-height:34px;cursor:pointer}
-.mini:disabled{opacity:.4}
-.slip{border-top:2px dashed var(--ink);padding-top:9px;display:grid;gap:7px;position:relative}
-.sh{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.sh small{display:block;font-size:13px;color:var(--muted)}
-.sh b{display:block;font-size:16px;font-weight:800;line-height:1.15}
-.bc{flex:none;width:62px;height:28px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px)}
-.lines{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ln{border:2px solid var(--ink);border-radius:5px;padding:1px 8px;font-size:14px;white-space:nowrap;background:#fff}
+.slip{border-top:2px dashed var(--ink);padding-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;position:relative}
+.shp{font-size:13px;white-space:nowrap;margin-right:2px}
+.shp b{font-weight:800;font-variant-numeric:tabular-nums}
+#coV{font-size:14px;font-weight:800;margin-right:2px}
+.lines,.flags{display:contents}
+.ln{border:2px solid var(--ink);border-radius:5px;padding:0 6px;font-size:13px;line-height:20px;white-space:nowrap;background:#fff}
 .ln b{font-variant-numeric:tabular-nums}
 .ln em{font-style:normal;font-size:13px;background:var(--orange);color:#fff;border-radius:3px;padding:0 4px;margin-left:4px}
 .ln.ok{background:var(--ink);color:var(--lime)}
-.go{font-weight:800;color:var(--green);font-size:14px}
-.note{margin:0;font-size:13px;color:var(--muted)}
-.flags{display:flex;flex-wrap:wrap;gap:6px}
-.flags:empty{display:none}
-.flags span{background:var(--red);color:#fff;font-size:13px;font-weight:700;border-radius:4px;padding:2px 8px}
-.slip.stamp::after{content:'SHIPPED';position:absolute;right:6px;top:14px;font:900 34px/1 'Big Shoulders Stencil Display',Impact,sans-serif;color:var(--red);border:3px solid var(--red);padding:2px 8px;border-radius:4px;transform:rotate(-8deg);background:rgba(255,253,246,.9);animation:stamp .3s ease-out}
-@keyframes stamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}}
+.go{font-weight:800;color:var(--green);font-size:13px}
+.flags span{background:var(--red);color:#fff;font-size:13px;font-weight:700;border-radius:4px;padding:0 7px;line-height:22px}
+.note{display:none;margin:0;font-size:13px;color:var(--muted)}
+.slip.stamp::after{content:'SHIPPED';position:absolute;right:4px;top:3px;font:900 24px/1 'Big Shoulders Stencil Display',Impact,sans-serif;color:var(--red);border:3px solid var(--red);padding:1px 6px;border-radius:4px;transform:rotate(-6deg);background:rgba(255,253,246,.92);animation:stamp .3s ease-out}
+@keyframes stamp{from{transform:rotate(-6deg) scale(1.8);opacity:0}}
 .stage{position:relative;background:#26282d;border:2px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 var(--kraft2);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #toasts{position:absolute;top:10px;left:10px;right:10px;display:grid;gap:6px;justify-items:center;pointer-events:none}
@@ -90,8 +82,8 @@ h1{flex:1;margin:0;font:900 clamp(26px,6.4vw,38px)/.9 'Big Shoulders Stencil Dis
 .stats dd{margin:0;font-weight:800;white-space:nowrap}
 .out #toasts{top:60px}
 .tb #toasts{top:auto;bottom:76px}
-@media(max-width:600px){.note{display:none}.card{padding:14px}.card h2{font-size:38px}.sub{margin:6px 0 10px;font-size:15px}.how{font-size:14px;gap:5px;margin-bottom:12px}.row{font-size:13px;gap:10px}.label{padding:8px 10px 10px;gap:7px}.slip{padding-top:7px;gap:6px}}
-@media(min-width:860px){#app{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr)}.label{order:2;align-self:start;max-height:100%;overflow:auto}h1{font-size:30px}}
+@media(max-width:600px){.card{padding:14px}.card h2{font-size:38px}.sub{margin:6px 0 10px;font-size:15px}.how{font-size:14px;gap:5px;margin-bottom:12px}}
+@media(min-width:860px){#app{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px))}.label{order:2;align-self:start;max-height:100%;overflow:auto}.note{display:block}.top{flex-wrap:wrap}h1{flex-basis:100%;font-size:30px;white-space:normal}.wu{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -101,23 +93,16 @@ h1{flex:1;margin:0;font:900 clamp(26px,6.4vw,38px)/.9 'Big Shoulders Stencil Dis
   <section class="label" aria-label="Shift status">
     <div class="top">
       <h1>Office Egg Rocket</h1>
-      <div class="clock"><span id="clk">8:00 AM</span><small>Shift ends 4:30</small></div>
+      <span class="clk" id="clk">8:00 AM</span>
+      <span class="wu" id="wu" title="Write-ups. Three and you're fired."><i></i><i></i><i></i></span>
+      <button class="mini" id="pz">Pause</button>
     </div>
     <div class="meters">
       <div class="m" id="mEn"><div class="ml"><span>Energy</span><b id="enV">100</b></div><div class="bar"><i id="enB"></i></div></div>
       <div class="m" id="mSu"><div class="ml"><span>Blood sugar</span><b id="suV">120 mg/dL</b></div><div class="bar sug"><i id="suB"></i></div></div>
     </div>
-    <div class="row">
-      <span>Shipped <b id="shV">0 / 12</b></span>
-      <span class="wu" id="wu">Write-ups <i></i><i></i><i></i></span>
-      <button class="mini" id="pz">Pause</button>
-    </div>
-    <div class="slip" id="slip">
-      <div class="sh"><div><small id="ordV">Pick ticket</small><b id="coV">Clock in for your first order</b></div><span class="bc" aria-hidden="true"></span></div>
-      <div class="lines" id="lnV"></div>
-      <p class="note" id="ntV"></p>
-      <div class="flags" id="flV"></div>
-    </div>
+    <div class="slip" id="slip"><span class="shp"><b id="shV">0/12</b> shipped</span><b id="coV">Clock in for your first order</b><span class="lines" id="lnV"></span><span class="flags" id="flV"></span></div>
+    <p class="note" id="ntV"></p>
   </section>
   <main class="stage" id="stage">
     <canvas id="cv" aria-label="Warehouse floor. Hold and drag to walk."></canvas>
@@ -306,7 +291,8 @@ function showTitle(){ov.hidden=false;ov.innerHTML=`<div class="card"><h2>Office 
   <li>Stand at a <b>glowing rack</b> to pick. Full order goes to <b>Pack</b>.</li>
   <li>Every coworker stunt drops your <b>blood sugar</b>. Sneak a snack off the order. Now it's short.</li>
   <li>Tired? <b>Nap on the toilet.</b> Someone barges in every 5 minutes.</li>
-  <li>The break room has cameras. Every door leads to the woods.</li></ul>
+  <li>The break room has cameras. Three write-ups and you're fired.</li>
+  <li>Every door leads to the woods.</li></ul>
   <button class="btn" id="go">Clock in</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
 function showOver(){const s=S.stats,f=S.why==='fired',times=n=>n===1?'once':n+' times';ov.hidden=false;
   const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Woken up on the toilet',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed"',s.snacks],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
@@ -320,13 +306,13 @@ function hud(){
   $('enB').style.width=S.energy+'%';$('enV').textContent=Math.round(S.energy);$('mEn').classList.toggle('low',S.energy<30);
   const su=S.sugar;$('suB').style.left=clamp(su/250*100,1,99)+'%';$('suV').textContent=Math.round(su)+' mg/dL'+(su<70?' LOW':su>200?' HIGH':'');
   $('mSu').classList.toggle('low',su<70);$('mSu').classList.toggle('high',su>200);
-  $('shV').textContent=S.shipped+' / '+QUOTA;
+  $('shV').textContent=S.shipped+'/'+QUOTA;
   [...$('wu').querySelectorAll('i')].forEach((e,i)=>e.classList.toggle('on',i<S.writeups));
   const o=S.order,fl=[];
   if(S.baler.jam)fl.push('Baler jammed: packing is down');if(S.keysOut)fl.push('Forklift keys: in the woods');S.spills.forEach(s=>fl.push('Pallet flipped in '+aisle(s.x+46,s.y+30)));
   const key=JSON.stringify([o,fl]);
   if(key!==lnKey){lnKey=key;
-    if(o){$('ordV').textContent='Pick ticket #'+o.id;$('coV').textContent=o.co;$('ntV').textContent=o.note;const all=o.lines.every(l=>l.got>=l.need);
+    if(o){$('coV').textContent=o.co;$('ntV').textContent=o.note;const all=o.lines.every(l=>l.got>=l.need);
       $('lnV').innerHTML=o.lines.map(l=>`<span class="ln${l.got>=l.need?' ok':''}"><b>${l.got}/${l.need}</b> ${P[l.k].n}${P[l.k].fork?'<em>forklift</em>':''}</span>`).join('')+(all&&!o.done?'<span class="go">All picked. Take it to Pack.</span>':'');
       $('slip').classList.toggle('stamp',!!o.done)}
     $('flV').innerHTML=fl.map(f=>`<span>${f}</span>`).join('')}
@@ -334,9 +320,13 @@ function hud(){
   stage.classList.toggle('out',S.scene==='woods');{const v=view();stage.classList.toggle('tb',S.scene==='wh'&&S.phase==='play'&&v.oy+S.p.y*v.s<ch*.42)}$('pz').textContent=paused?'Resume':'Pause';$('pz').disabled=S.phase!=='play'}
 
 /* ---------- drawing ---------- */
-function view(){const s=Math.max(.2,Math.min((cw-12)/WW,(ch-12)/WH));
-  if(S.scene==='woods'){const ox=clamp(cw/2-S.p.x*s,Math.min(0,cw-WD*s),0),oy=clamp(ch/2-S.p.y*s,Math.min(0,ch-WD*s),0);return{s,ox,oy}}
-  return{s,ox:(cw-WW*s)/2,oy:(ch-WH*s)/2}}
+function view(){const fit=Math.max(.2,Math.min((cw-8)/WW,(ch-8)/WH)),s=fit<.8?Math.min(fit*1.3,.8):fit,p=S.p,wd=S.scene==='woods',W=wd?WD:WW,H=wd?WD:WH;
+  const ax=(len,full,c)=>full*s<=len?(len-full*s)/2:clamp(len/2-c*s,len-full*s,0);
+  return{s,ox:ax(cw,W,p.x),oy:ax(ch,H,p.y)}}
+function edge(x,y,lab){const m=26;if(x>m&&x<cw-m&&y>m&&y<ch-m)return;const c=cx,ax=clamp(x,m,cw-m),ay=clamp(y,m,ch-m),a=Math.atan2(y-ay,x-ax);
+  c.save();c.translate(ax,ay);c.rotate(a);c.fillStyle='#d8ff2a';c.strokeStyle='#17130f';c.lineWidth=2.5;c.beginPath();c.moveTo(13,0);c.lineTo(-9,-10);c.lineTo(-4,0);c.lineTo(-9,10);c.closePath();c.fill();c.stroke();c.restore();
+  c.font='800 13px Archivo,sans-serif';const tw=c.measureText(lab).width,lx=clamp(ax-Math.cos(a)*30,tw/2+4,cw-tw/2-4),ly=clamp(ay-Math.sin(a)*24,12,ch-12);
+  c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.lineJoin='round';c.strokeStyle='rgba(23,19,15,.9)';c.strokeText(lab,lx,ly);c.fillStyle='#d8ff2a';c.fillText(lab,lx,ly)}
 function person(x,y,o){const k=o.round||1,sw=o.walk?Math.sin(o.walk*.2):0,bob=o.walk?-Math.abs(sw)*2:0;
   X.save();X.translate(x,y);if(o.lie)X.rotate(-1.45);
   X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(0,1,15*k,5,0,0,7);X.fill();
@@ -466,10 +456,13 @@ function overlays(v){const c=cx,p=S.p,px=v.ox+p.x*v.s,py=v.oy+p.y*v.s;c.lineJoin
   if(S.scene==='woods'&&S.woods){const w=S.woods,g=c.createRadialGradient(px,py-25*v.s,170*v.s,px,py-25*v.s,400*v.s);g.addColorStop(0,'rgba(6,16,9,0)');g.addColorStop(1,'rgba(6,16,9,.88)');c.fillStyle=g;c.fillRect(0,0,cw,ch);
     if(!w.found){const kx=v.ox+w.kx*v.s,ky=v.oy+w.ky*v.s,ph=(T%2.4)/2.4;if(Math.hypot(w.kx-p.x,w.ky-p.y)<720&&ph<.3){const a=1-ph/.3,r=6+14*ph/.3;c.strokeStyle=`rgba(255,240,150,${a})`;c.lineWidth=2.5;c.beginPath();c.moveTo(kx-r,ky);c.lineTo(kx+r,ky);c.moveTo(kx,ky-r);c.lineTo(kx,ky+r);c.stroke()}}
     else{const dx=v.ox+800*v.s,dy=v.oy+(WD-14)*v.s;
-      if(dx<0||dx>cw||dy<0||dy>ch-70){const ax=clamp(dx,34,cw-34),ay=clamp(dy,34,ch-96),a=Math.atan2(dy-py,dx-px);c.save();c.translate(ax,ay);c.rotate(a);c.fillStyle='#d8ff2a';c.strokeStyle='#17130f';c.lineWidth=3;c.beginPath();c.moveTo(18,0);c.lineTo(-12,-13);c.lineTo(-6,0);c.lineTo(-12,13);c.closePath();c.fill();c.stroke();c.restore()}
+      if(dx<26||dx>cw-26||dy<26||dy>ch-26)edge(dx,dy,'Door');
       else{c.strokeStyle=`rgba(216,255,42,${.6+.4*Math.sin(T*5)})`;c.lineWidth=4;c.beginPath();c.arc(dx,dy-12,34,0,7);c.stroke()}}
     const t=w.found?'Got the keys. Back to the door.':'Find the forklift keys.';c.font='800 15px Archivo,sans-serif';const tw=c.measureText(t).width+30;c.fillStyle='rgba(23,19,15,.92)';c.beginPath();c.roundRect((cw-tw)/2,12,tw,38,19);c.fill();c.fillStyle=w.found?'#d8ff2a':'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,cw/2,31)}
   if(S.phase!=='play')return;
+  if(S.scene==='wh'&&S.order&&!S.order.done&&!S.nap){const need={},tg=[];S.order.lines.forEach(l=>{if(l.got<l.need)need[l.k]=1});
+    for(let i=0;i<9;i++)if(need[S.bayMap[i]]){const r=bayRect(i);tg.push([r.x+r.w/2,r.y+r.h/2,P[S.bayMap[i]].l])}
+    if(!tg.length)tg.push([116,753,'Pack']);for(const t of tg)edge(v.ox+t[0]*v.s,v.oy+t[1]*v.s,t[2])}
   if(S.nap){const n=S.nap,a=n.st==='woke'?0:Math.min(1,n.t/1.2)*.62;if(a){c.fillStyle=`rgba(10,10,32,${a})`;c.fillRect(0,0,cw,ch)}
     if(n.st==='asleep'){c.font='800 20px "Big Shoulders Text",sans-serif';c.fillStyle='#fff';c.textAlign='left';for(let i=0;i<3;i++){const ph=(T*.7+i/3)%1;c.globalAlpha=1-ph;c.fillText('z',px+12+ph*26,py-52*v.s-ph*30)}c.globalAlpha=1}
     const bw=132,bx=clamp(px-bw/2,8,cw-bw-8),by=py+14;c.fillStyle='rgba(23,19,15,.85)';c.beginPath();c.roundRect(bx-8,by-4,bw+16,40,6);c.fill();c.fillStyle='#fff';c.font='700 13px Archivo,sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText('Deep sleep '+Math.round(n.deep*100)+'%',bx,by);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(bx,by+21,bw,8);c.fillStyle='#d8ff2a';c.fillRect(bx,by+21,bw*n.deep,8)}
