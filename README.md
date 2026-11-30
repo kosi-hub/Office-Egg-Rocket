@@ -8,4 +8,4 @@ A silly pick-and-pack warehouse game for your phone. Survive one shift: pick sna
 - Stand at a glowing rack to pick, then take the full order to Pack
 - Watch your energy and blood sugar
 - Nap on the toilet (Tottenham barges in every 5 minutes)
-- Stay out of the break room. It has cameras.
+- The break room vending machine is free sugar, but it's on camera. Grab a snack and get out fast.

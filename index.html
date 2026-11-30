@@ -131,6 +131,7 @@ const P={
 const KEYS0=['gat','lax','chz','cer','trl','gra','cof','pop','wat'];
 const CO=['Kestrel Law LLP','Brightline Dental','Hollis & Grant Accounting','Pinewood Pediatrics','Tidewater Software','Marlow Insurance Group','Copperleaf Architects','Fennimore Realty','Northgate Credit Union','Juniper Health Partners','Alder & Finch Consulting','Bluewater Logistics (another warehouse??)'];
 const NOTES=['Note: the CEO only drinks the blue Gatorade.','Note: NO cherry LaCroix. We are serious.','Note: last order was missing Cheez-Its. HR got involved.','Deliver to the 4th floor kitchen. Elevator is broken.','Note: please stop sending trail mix with raisins.','Rush order. Board meeting at noon.','Note: someone keeps hoarding the granola. Send extra.','Deliver to: the "Fun Committee."','Note: whoever packed the last one, it was perfect.','Note: please write "you got this" on the box.'];
+const VEND=[['a honey bun',45],['a can of Coke',40],['a Snickers',35],['a Gatorade',35],['a bag of Doritos',20],['peanut butter crackers',20]];
 const BARGE=['Oh. My bad.','Yo, is this one broken?','Anybody in here??','*jiggles handle for ten seconds*','You good in there?','Sorry sorry sorry','Bro, you been in here forever.','Why is the light off?','Is that snoring?'];
 const ME={skin:'#f6e2d6',hair:'#121212',style:'long',shirt:'#3d4250',vest:'#d8ff2a',round:1.32};
 const JAM={skin:'#a86f4c',hair:'#1b1b1b',style:'cap',cap:'#d0302b',shirt:'#2c3e57',vest:'#ff7a1a',round:1.05};
@@ -161,7 +162,7 @@ const clock=m=>{const h=8+Math.floor(m/60),mm=Math.floor(m%60);return`${(h+11)%1
 function fresh(){return{phase:'title',scene:'wh',t:0,min:0,p:{x:300,y:640,vx:0,vy:0,face:1,walk:0},energy:100,sugar:120,writeups:0,order:null,shipped:0,units:0,
   nap:null,bayMap:KEYS0.slice(),spills:[],puddles:[],baler:{jam:false,prog:0},keysOut:false,woods:null,evT:12,brk:0,pack:0,pickT:0,doorCD:0,down:null,barge:null,busy:null,lastCo:'',why:'',
   npc:{jam:{x:375,y:745,home:[375,745],path:[],task:null,face:-1,walk:0,say:null},brw:{x:205,y:705,home:[205,705],path:[],task:null,face:1,walk:0,say:null}},
-  stats:{woken:0,deep:0,flips:0,woods:0,woodsSec:0,snacks:0,burritos:0}}}
+  stats:{woken:0,deep:0,flips:0,woods:0,woodsSec:0,snacks:0,burritos:0,vend:0}}}
 function titleState(){const s=fresh();Object.assign(s,{min:162,energy:58,sugar:84,shipped:3,writeups:1,spills:[{x:148,y:330,w:92,h:60,prog:0,k:'chz'}],puddles:[{x:406,y:430,r:38,life:1e9}],baler:{jam:true,prog:0}});
   s.p={x:300,y:612,vx:0,vy:0,face:-1,walk:0};Object.assign(s.npc.jam,{x:194,y:414,say:{txt:'…whoops.',t:1e9}});Object.assign(s.npc.brw,{x:540,y:660,face:1,say:{txt:'*winds up throw*',t:1e9}});return s}
 function newOrder(){const n=Math.min(5,3+Math.floor(S.shipped/3)),fork=S.shipped>0&&Math.random()<.4,pool=KEYS0.filter(k=>!P[k].fork).sort(()=>Math.random()-.5),ks=pool.slice(0,fork?n-1:n);if(fork)ks.push('wat');
@@ -217,7 +218,11 @@ function interact(dt){
   const p=S.p;S.busy=null;
   if(S.scene==='woods')return woodsTick(dt);
   if(S.nap||!S.order)return;
-  if(inBR(p)){hint('Break room. Cameras everywhere. Keep moving.');S.brk+=dt/2.6;S.busy={l:'On camera',v:S.brk,bad:1};if(S.brk>=1){S.brk=0;p.x=285;p.y=192;p.vx=p.vy=0;writeup('Supervisor saw you in the break room on camera.');return}}else S.brk=Math.max(0,S.brk-dt*2);
+  if(inBR(p)){hint("Break room. You're on camera. Grab something from the vending machine and get out fast.");S.brk+=dt/4;
+    if(p.x>336&&p.y<104){S.vend=(S.vend||0)+dt/1.1;S.busy={l:'Grabbing a snack',v:S.vend};
+      if(S.vend>=1){S.vend=0;const g=pick(VEND);S.sugar+=g[1];S.stats.vend=(S.stats.vend||0)+1;FX.push({x:p.x,y:p.y-66,t:1.4,txt:'+'+g[1]+' mg/dL',c:'#7dff9a'});toast(`Grabbed ${g[0]} from the vending machine. +${g[1]} mg/dL. Now get out.`)}}else S.vend=0;
+    if(S.brk>=1){S.brk=0;S.vend=0;p.x=285;p.y=192;p.vx=p.vy=0;writeup('Supervisor saw you hanging out in the break room on camera.');return}}
+  else{S.brk=Math.max(0,S.brk-dt*2);S.vend=0}
   const sp=inSpill(p);if(sp){sp.prog+=dt/2.4;S.busy={l:'Restacking',v:sp.prog};if(sp.prog>=1){S.spills.splice(S.spills.indexOf(sp),1);toast('Pallet restacked. Jamal says "my bad."')}}
   if(S.baler.jam&&p.x>440&&p.y<168&&p.y>96){S.baler.prog+=dt/2.4;S.busy={l:'Unjamming baler',v:S.baler.prog};if(S.baler.prog>=1){S.baler={jam:false,prog:0};toast('Burrito removed from the baler. Do not ask what it touched.')}}
   if(S.order.done)return;
@@ -291,11 +296,11 @@ function showTitle(){ov.hidden=false;ov.innerHTML=`<div class="card"><h2>Office 
   <li>Stand at a <b>glowing rack</b> to pick. Full order goes to <b>Pack</b>.</li>
   <li>Every coworker stunt drops your <b>blood sugar</b>. Sneak a snack off the order. Now it's short.</li>
   <li>Tired? <b>Nap on the toilet.</b> Tottenham barges in every 5 minutes.</li>
-  <li>The break room has cameras. Three write-ups and you're fired.</li>
+  <li>The <b>break room</b> vending machine is free sugar, but it's on camera. Grab it and get out fast. Three write-ups and you're fired.</li>
   <li>Every door leads to the woods.</li></ul>
   <button class="btn" id="go">Clock in</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
 function showOver(){const s=S.stats,f=S.why==='fired',times=n=>n===1?'once':n+' times';ov.hidden=false;
-  const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Times Tottenham woke you up',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed"',s.snacks],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
+  const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Times Tottenham woke you up',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed" from orders',s.snacks],['Vending machine runs',s.vend||0],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
   const sub=f?`Fired at ${clock(S.min)}. Eyebrows is already eyeing your locker.`:S.shipped>=QUOTA?'Clocked out at 4:30. Made quota. Same thing tomorrow.':`Clocked out at 4:30. Missed quota by ${QUOTA-S.shipped}. Same thing tomorrow.`;
   ov.innerHTML=`<div class="card"><h2>${f?"You're fired":'Shift over'}</h2><p class="sub">${sub}</p><dl class="stats">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><button class="btn" id="go">Clock in again</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
 $('pz').onclick=()=>{if(S.phase==='play')setPause(!paused);hudT=0};
@@ -419,6 +424,7 @@ function drawWH(v){const s=v.s;ensureCache(s);X.drawImage(cache,0,0,WW,WH);
     for(let i=0;i<9;i++){const k=S.bayMap[i];if(!need[k])continue;const r=bayRect(i);X.strokeStyle='#d8ff2a';X.lineWidth=5;X.globalAlpha=.55+.45*Math.sin(T*5+i);X.strokeRect(r.x-2,r.y,r.w+4,r.h);X.globalAlpha=1;
       X.font=FB(15,s);const t='×'+need[k],w=X.measureText(t).width+12/s,h=20/s;X.fillStyle='#d8ff2a';X.beginPath();X.roundRect(r.x+r.w/2-w/2,r.y+5,w,h,h/2);X.fill();X.strokeStyle='#17130f';X.lineWidth=1.5/s;X.stroke();X.fillStyle='#17130f';X.textAlign='center';X.textBaseline='middle';X.fillText(t,r.x+r.w/2,r.y+5+h/2+1/s)}}
   if(Math.sin(T*4)>0)C(399,8,2.6,'#ff2a2a');
+  if(S.phase==='play'&&(inBR(S.p)||S.sugar<90)){X.strokeStyle='#d8ff2a';X.lineWidth=4;X.globalAlpha=.55+.45*Math.sin(T*5);X.strokeRect(355,7,54,62);X.globalAlpha=1}
   const p=S.p,me={...ME,face:p.face,walk:p.walk};
   if(S.nap){me.sit=1;me.sleep=S.nap.st!=='woke';me.face=1;me.walk=0}
   if(S.down){me.lie=1;me.sleep=1;me.walk=0}
@@ -468,6 +474,8 @@ function overlays(v){const c=cx,p=S.p,px=v.ox+p.x*v.s,py=v.oy+p.y*v.s;c.lineJoin
     const bw=132,bx=clamp(px-bw/2,8,cw-bw-8),by=py+14;c.fillStyle='rgba(23,19,15,.85)';c.beginPath();c.roundRect(bx-8,by-4,bw+16,40,6);c.fill();c.fillStyle='#fff';c.font='700 13px Archivo,sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText('Deep sleep '+Math.round(n.deep*100)+'%',bx,by);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(bx,by+21,bw,8);c.fillStyle='#d8ff2a';c.fillRect(bx,by+21,bw*n.deep,8)}
   if(S.busy){const b=S.busy,x=px,y=py-62*v.s-18,r=12;c.lineWidth=5;c.strokeStyle='rgba(23,19,15,.75)';c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.strokeStyle=b.bad?'#ff3b3b':'#d8ff2a';c.beginPath();c.arc(x,y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(b.v,0,1));c.stroke();
     c.font='700 13px Archivo,sans-serif';const tw=c.measureText(b.l).width,tx=clamp(x,tw/2+6,cw-tw/2-6);c.textAlign='center';c.textBaseline='bottom';c.lineWidth=4;c.strokeStyle='rgba(23,19,15,.85)';c.strokeText(b.l,tx,y-r-4);c.fillStyle='#fff';c.fillText(b.l,tx,y-r-4)}
+  if(S.scene==='wh'&&S.brk>0){const bw=110,bx=clamp(px-bw/2,8,cw-bw-8),by=py+12;c.fillStyle='rgba(23,19,15,.88)';c.beginPath();c.roundRect(bx-8,by-4,bw+16,38,6);c.fill();c.fillStyle=Math.sin(T*8)>0?'#ff3b3b':'#ff9a9a';c.beginPath();c.arc(bx+5,by+8,4.5,0,7);c.fill();
+    c.fillStyle='#fff';c.font='700 13px Archivo,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('On camera',bx+15,by+8);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(bx,by+20,bw,8);c.fillStyle='#ff3b3b';c.fillRect(bx,by+20,bw*clamp(S.brk,0,1),8)}
   c.font='800 15px Archivo,sans-serif';c.textAlign='center';c.textBaseline='middle';for(const f of FX){const x=v.ox+f.x*v.s,y=v.oy+f.y*v.s;c.globalAlpha=Math.min(1,f.t);c.lineWidth=4;c.strokeStyle='rgba(20,18,14,.85)';c.strokeText(f.txt,x,y);c.fillStyle=f.c;c.fillText(f.txt,x,y)}c.globalAlpha=1;
   if(S.energy<30){const g=c.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.25,cw/2,ch/2,Math.max(cw,ch)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${(30-S.energy)/30*.75})`);c.fillStyle=g;c.fillRect(0,0,cw,ch)}
   if(S.sugar<70){const g=c.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.3,cw/2,ch/2,Math.max(cw,ch)*.75);g.addColorStop(0,'rgba(200,20,20,0)');g.addColorStop(1,`rgba(200,20,20,${(70-S.sugar)/30*.45})`);c.fillStyle=g;c.fillRect(0,0,cw,ch)}}
