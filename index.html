@@ -86,6 +86,7 @@ h1{flex:1;margin:0;font:900 19px/1 'Big Shoulders Stencil Display',Impact,sans-s
 .how li::before{content:'';position:absolute;left:0;top:.42em;width:9px;height:9px;background:var(--orange);border:2px solid var(--ink)}
 .btn{width:100%;min-height:54px;border:2px solid var(--ink);border-radius:10px;background:var(--lime);font:800 24px 'Big Shoulders Text',sans-serif;text-transform:uppercase;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn2{display:block;width:100%;margin-top:10px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:700 15px Archivo,sans-serif;cursor:pointer}
 .best{margin:10px 0 0;text-align:center;font-size:14px;color:var(--muted)}
 .stats{margin:0 0 16px;display:grid;gap:2px}
 .stats div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #b9b0a3;padding:3px 0;font-size:15px}
@@ -184,7 +185,7 @@ function newOrder(){const n=Math.min(5,3+Math.floor(S.shipped/3)),fork=S.shipped
 function toast(m,bad){const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=m;const b=$('toasts');b.prepend(d);while(b.children.length>2)b.lastChild.remove();setTimeout(()=>d.remove(),bad?4400:3400)}
 function hint(m){const n=performance.now();if(m===hintK&&n-hintT<5000)return;hintK=m;hintT=n;toast(m)}
 function dip(n){n=Math.round(n);S.sugar-=n;FX.push({x:S.p.x,y:S.p.y-66,t:1.6,txt:'−'+n+' mg/dL',c:'#ff5a5a'});const m=$('mSu');m.classList.remove('hit');void m.offsetWidth;m.classList.add('hit')}
-function writeup(m){S.writeups++;toast(m+` Write-up ${S.writeups} of 3.`,1);if(S.writeups>=3)end('fired')}
+function writeup(m){sfx('writeup');S.writeups++;toast(m+` Write-up ${S.writeups} of 3.`,1);if(S.writeups>=3)end('fired')}
 
 function hit(x,y){
   if(S.scene==='woods'){if(x<PR||y<PR||x>WD-PR||y>WD-30)return true;for(const t of woods().trees){const dx=x-t.x,dy=y-t.y,r=t.r*.32+PR;if(dx*dx+dy*dy<r*r)return true}return false}
@@ -196,7 +197,7 @@ function route(a,b){return a.y>575&&b.y>575?[{x:b.x,y:b.y}]:[{x:a.x,y:598},{x:b.
 function update(dt){
   S.t+=dt;S.min+=dt*RATE;if(S.min>=SHIFT){S.min=SHIFT;return end('shift')}
   const asleep=S.nap&&S.nap.st==='asleep';
-  if(S.ramp&&(S.ramp.t-=dt)<=0){S.ramp=null;S.energy=Math.max(5,S.energy-30);rockStop();toast('The energy drink wore off. You feel like wet cardboard. −30 energy.',1)}
+  if(S.ramp&&(S.ramp.t-=dt)<=0){S.ramp=null;S.energy=Math.max(5,S.energy-30);rockStop();sfx('power');toast('The energy drink wore off. You feel like wet cardboard. −30 energy.',1)}
   if(!asleep&&!S.ramp)S.energy-=dt*.6*(S.sugar>200?1.5:1);
   S.sugar-=dt*(S.ramp?1.3:.12);S.energy=clamp(S.energy,0,100);S.sugar=clamp(S.sugar,20,320);
   if(S.barge&&(S.barge.t-=dt)<=0)S.barge=null;
@@ -205,13 +206,13 @@ function update(dt){
   npcTick(dt);
   if(S.down){if((S.down.t-=dt)<=0)S.down=null;move(dt);return}
   if(S.energy<=0&&!S.nap){S.down={t:5,w:'floor'};S.energy=30;writeup('You fell asleep standing up in '+aisle(S.p.x,S.p.y)+'. Supervisor saw.');if(S.phase!=='play')return}
-  if(S.sugar<=40){if(S.ramp){S.ramp=null;rockStop()}S.down={t:6,w:'crash'};S.nap=null;S.sugar=95;toast('Sugar crashed. Sat on a pallet eating glucose tabs till the room stopped spinning.',1)}
+  if(S.sugar<=40){sfx('sugar');if(S.ramp){S.ramp=null;rockStop()}S.down={t:6,w:'crash'};S.nap=null;S.sugar=95;toast('Sugar crashed. Sat on a pallet eating glucose tabs till the room stopped spinning.',1)}
   napTick(dt);move(dt);interact(dt);events(dt)}
 
 function napTick(dt){const n=S.nap;if(!n)return;n.t+=dt;n.gm+=dt*RATE;
   if(n.st==='falling'&&n.t>1.2)n.st='asleep';
   if(n.st==='asleep'){S.energy=Math.min(100,S.energy+11*dt);n.deep=Math.min(1,n.deep+dt/9);S.stats.deep=Math.max(S.stats.deep,n.deep)}
-  if(n.gm>=5){n.gm-=5;if(n.st!=='woke')S.stats.woken++;n.st='woke';n.deep=0;const l=pick(BARGE);S.barge={t:2.6,l};toast(clock(S.min)+'. Tottenham barges in: "'+l+'"',1)}}
+  if(n.gm>=5){n.gm-=5;if(n.st!=='woke')S.stats.woken++;n.st='woke';n.deep=0;const l=pick(BARGE);S.barge={t:2.6,l};sfx('knock');toast(clock(S.min)+'. Tottenham barges in: "'+l+'"',1)}}
 
 function move(dt){
   const p=S.p,v=view();let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);
@@ -235,13 +236,13 @@ function interact(dt){
     if(p.x>336&&p.y<104){S.atVend=true;if(S.vend&&typeof S.vend==='object'){S.vend.t+=dt;S.busy={l:'Vending…',v:S.vend.t/.7};if(S.vend.t>=.7){const k=S.vend.k;S.vend=null;vendGet(k)}}}else S.vend=null;
     if(S.brk>=1){S.brk=0;S.vend=null;p.x=285;p.y=192;p.vx=p.vy=0;writeup('Supervisor saw you hanging out in the break room on camera.');return}}
   else{S.brk=Math.max(0,S.brk-dt*2);S.vend=null}
-  const sp=inSpill(p);if(sp){sp.prog+=dt/(S.ramp?1:2.4);S.busy={l:'Restacking',v:sp.prog};if(sp.prog>=1){S.spills.splice(S.spills.indexOf(sp),1);toast('Pallet restacked. Jamal says "my bad."')}}
-  if(S.baler.jam&&p.x>440&&p.y<168&&p.y>96){S.baler.prog+=dt/(S.ramp?1:2.4);S.busy={l:'Unjamming baler',v:S.baler.prog};if(S.baler.prog>=1){S.baler={jam:false,prog:0};toast('Burrito removed from the baler. Do not ask what it touched.')}}
+  const sp=inSpill(p);if(sp){sp.prog+=dt/(S.ramp?1:2.4);S.busy={l:'Restacking',v:sp.prog};if(sp.prog>=1){sfx('fix');S.spills.splice(S.spills.indexOf(sp),1);toast('Pallet restacked. Jamal says "my bad."')}}
+  if(S.baler.jam&&p.x>440&&p.y<168&&p.y>96){S.baler.prog+=dt/(S.ramp?1:2.4);S.busy={l:'Unjamming baler',v:S.baler.prog};if(S.baler.prog>=1){sfx('fix');S.baler={jam:false,prog:0};toast('Burrito removed from the baler. Do not ask what it touched.')}}
   if(S.order.done)return;
   const b=bayAt(p);let picking=false;
   if(b>=0){const k=S.bayMap[b],l=S.order.lines.find(l=>l.k===k&&l.got<l.need);
     if(l){if(P[k].fork&&S.keysOut)hint('Water is up top. The forklift keys are in the woods. Go out any door.');
-      else{const PT=S.ramp?.1:.3;picking=true;S.pickT+=dt;S.busy={l:'Picking '+P[k].n,v:S.pickT/PT};if(S.pickT>=PT){S.pickT=0;l.got++;S.units++;FX.push({x:p.x,y:p.y-66,t:1,txt:'+1 '+P[k].n,c:'#d8ff2a'})}}}}
+      else{const PT=S.ramp?.1:.3;picking=true;S.pickT+=dt;S.busy={l:'Picking '+P[k].n,v:S.pickT/PT};if(S.pickT>=PT){S.pickT=0;l.got++;sfx('pick',S.units);S.units++;FX.push({x:p.x,y:p.y-66,t:1,txt:'+1 '+P[k].n,c:'#d8ff2a'})}}}}
   if(!picking)S.pickT=0;
   if(circRect(p.x,p.y,PR+22,PACK)){const left=S.order.lines.filter(l=>l.got<l.need);
     if(left.length){S.pack=0;hint('Still need '+left.map(l=>(l.need-l.got)+' '+P[l.k].n).join(', ')+'.')}
@@ -251,19 +252,19 @@ function interact(dt){
   else if(p.y>838&&p.x>466&&p.x<564)goOut('dock');
   else if(p.x>579&&p.y>612&&p.y<698)goOut('back')}
 
-function ship(){S.shipped++;S.pack=0;S.order.done=1;S.order.w=1;toast(`Shipped to ${S.order.co}. ${S.shipped} of ${QUOTA}.`);if(S.shipped===QUOTA)setTimeout(()=>toast('Quota hit. Anything else is just showing off.'),1400)}
+function ship(){sfx('ship');S.shipped++;S.pack=0;S.order.done=1;S.order.w=1;toast(`Shipped to ${S.order.co}. ${S.shipped} of ${QUOTA}.`);if(S.shipped===QUOTA)setTimeout(()=>toast('Quota hit. Anything else is just showing off.'),1400)}
 
 function goOut(d){
   const seed=1+Math.floor(Math.random()*2e9),r=rng(seed),a=-Math.PI/2+(r()-.5)*2.4,dist=650+r()*380;
   S.woods={seed,door:d,found:0,kx:clamp(800+Math.cos(a)*dist,90,WD-90),ky:clamp(WD-70+Math.sin(a)*dist,90,WD-170),t:0,ht:12,ld:0};
-  WC=null;S.scene='woods';S.nap=null;Object.assign(S.p,{x:800,y:WD-64,vx:0,vy:0});S.stats.woods++;S.pickT=S.pack=0;
+  sfx('door');WC=null;S.scene='woods';S.nap=null;Object.assign(S.p,{x:800,y:WD-64,vx:0,vy:0});S.stats.woods++;S.pickT=S.pack=0;
   if(!S.keysOut){S.keysOut=true;toast('You stepped outside. Eyebrows threw the forklift keys out after you. Find them.',1)}else toast('The woods. The forklift keys are out here somewhere.')}
 function woodsTick(dt){const w=S.woods,p=S.p;w.t+=dt;S.stats.woodsSec+=dt;
   if(!w.found){const d=Math.hypot(p.x-w.kx,p.y-w.ky);
-    if(d<30){w.found=1;toast('Found the forklift keys. Head back to the door.');FX.push({x:p.x,y:p.y-66,t:1.6,txt:'Got the keys',c:'#ffd23f'})}
+    if(d<30){w.found=1;sfx('found');toast('Found the forklift keys. Head back to the door.');FX.push({x:p.x,y:p.y-66,t:1.6,txt:'Got the keys',c:'#ffd23f'})}
     else if((w.ht-=dt)<=0){w.ht=6;const l=!w.ld?'Keep going, I threw them far!':d<w.ld-40?'Warmer!':d>w.ld+40?'Colder.':'Eh. Lukewarm?';w.ld=d;toast('Eyebrows, yelling from the door: "'+l+'"')}}
   if(p.y>WD-52&&Math.abs(p.x-800)<74){
-    if(w.found){const q=w.door==='dock'?{x:515,y:812}:{x:556,y:655};S.scene='wh';S.keysOut=false;S.woods=null;Object.assign(p,{x:q.x,y:q.y,vx:0,vy:0});S.doorCD=1.2;toast('Back inside. Keys returned. Eyebrows is acting like nothing happened.')}
+    if(w.found){sfx('door');const q=w.door==='dock'?{x:515,y:812}:{x:556,y:655};S.scene='wh';S.keysOut=false;S.woods=null;Object.assign(p,{x:q.x,y:q.y,vx:0,vy:0});S.doorCD=1.2;toast('Back inside. Keys returned. Eyebrows is acting like nothing happened.')}
     else if(w.t>1.5)hint("You're not going back in without those keys.")}}
 
 function events(dt){if(S.scene!=='wh')return;if((S.evT-=dt)>0)return;if(S.nap||S.down){S.evT=2.5;return}
@@ -273,21 +274,21 @@ function events(dt){if(S.scene!=='wh')return;if((S.evT-=dt)>0)return;if(S.nap||S
   S.evT=rnd(17,27);
   if(ev==='flip'){const x=Math.random()<.5?194:406,y=rnd(270,500);J.task={t:'flip',x,y};J.path=route(J,{x,y:y+44})}
   else if(ev==='keys'){B.task={t:'keys'};B.path=route(B,{x:570,y:655})}
-  else if(ev==='baler'){S.baler={jam:true,prog:0};S.stats.burritos++;dip(rnd(14,22));toast('Somebody left half a burrito in the baler. It jammed. Packing is down till you clear it.',1)}
-  else if(ev==='puddle'){const z=pick([[150,238,250,530],[362,450,250,530],[60,560,600,700]]),x=rnd(z[0],z[1]),y=rnd(z[2],z[3]);S.puddles.push({x,y,r:38,life:45});dip(rnd(10,16));toast(`Someone dropped a case of LaCroix in ${aisle(x,y)}. Slip 'n slide.`,1)}
-  else{const ids=[0,1,2,3,4,5,6,7,8].filter(i=>!P[S.bayMap[i]].fork),a=pick(ids);let b=pick(ids);while(b===a)b=pick(ids);const m=S.bayMap;[m[a],m[b]]=[m[b],m[a]];dip(rnd(8,13));toast(`Someone "reorganized." ${P[m[a]].n} and ${P[m[b]].n} switched racks.`,1)}}
+  else if(ev==='baler'){S.baler={jam:true,prog:0};sfx('grind');sfx('uhoh',.6);S.stats.burritos++;dip(rnd(14,22));toast('Somebody left half a burrito in the baler. It jammed. Packing is down till you clear it.',1)}
+  else if(ev==='puddle'){const z=pick([[150,238,250,530],[362,450,250,530],[60,560,600,700]]),x=rnd(z[0],z[1]),y=rnd(z[2],z[3]);S.puddles.push({x,y,r:38,life:45});sfx('splash');sfx('uhoh',.45);dip(rnd(10,16));toast(`Someone dropped a case of LaCroix in ${aisle(x,y)}. Slip 'n slide.`,1)}
+  else{const ids=[0,1,2,3,4,5,6,7,8].filter(i=>!P[S.bayMap[i]].fork),a=pick(ids);let b=pick(ids);while(b===a)b=pick(ids);const m=S.bayMap;[m[a],m[b]]=[m[b],m[a]];sfx('swap');sfx('uhoh',.35);dip(rnd(8,13));toast(`Someone "reorganized." ${P[m[a]].n} and ${P[m[b]].n} switched racks.`,1)}}
 
 function npcTick(dt){for(const id of['jam','brw']){const n=S.npc[id];if(n.say&&(n.say.t-=dt)<=0)n.say=null;
   if(n.path.length){const q=n.path[0],dx=q.x-n.x,dy=q.y-n.y,d=Math.hypot(dx,dy),st=95*dt;
     if(d<=st){n.x=q.x;n.y=q.y;n.path.shift();if(!n.path.length&&n.task)doTask(n)}else{n.x+=dx/d*st;n.y+=dy/d*st;n.walk+=st;if(Math.abs(dx)>1)n.face=Math.sign(dx)}}
   else if(!n.task&&Math.random()<dt*.3)n.path=[{x:n.home[0]+rnd(-24,24),y:n.home[1]+rnd(-8,8)}]}}
 function doTask(n){const t=n.task;n.task=null;
-  if(t.t==='flip'){const k=pick(KEYS0.filter(k=>!P[k].fork));S.spills.push({x:t.x-46,y:t.y-30,w:92,h:60,prog:0,k});S.stats.flips++;n.say={txt:'…my bad.',t:2.6};dip(rnd(15,24));toast(`Jamal flipped a whole pallet of ${P[k].n} in ${aisle(t.x,t.y)}.`,1)}
-  if(t.t==='keys'){if(!S.keysOut){S.keysOut=true;n.say={txt:'*yeets keys*',t:2.6};dip(rnd(14,20));toast('Eyebrows threw the forklift keys out the back door. Why. Go find them (any door).',1)}else n.say={txt:'Huh. Already gone.',t:2}}
+  if(t.t==='flip'){const k=pick(KEYS0.filter(k=>!P[k].fork));S.spills.push({x:t.x-46,y:t.y-30,w:92,h:60,prog:0,k});S.stats.flips++;sfx('crash');sfx('uhoh',.45);n.say={txt:'…my bad.',t:2.6};dip(rnd(15,24));toast(`Jamal flipped a whole pallet of ${P[k].n} in ${aisle(t.x,t.y)}.`,1)}
+  if(t.t==='keys'){if(!S.keysOut){S.keysOut=true;sfx('keys');sfx('uhoh',.4);n.say={txt:'*yeets keys*',t:2.6};dip(rnd(14,20));toast('Eyebrows threw the forklift keys out the back door. Why. Go find them (any door).',1)}else n.say={txt:'Huh. Already gone.',t:2}}
   n.path=route(n,{x:n.home[0],y:n.home[1]})}
 
 function bestSnack(){if(!S.order||S.order.done)return null;const ls=S.order.lines.filter(l=>l.got>0).sort((a,b)=>P[b.k].sug-P[a.k].sug);return ls[0]||null}
-function snack(){const l=bestSnack();if(!l)return;l.got--;S.stats.snacks++;const p=P[l.k];S.sugar+=p.sug;if(l.k==='cof')S.energy=Math.min(100,S.energy+8);
+function snack(){const l=bestSnack();if(!l)return;sfx(['gat','lax','wat'].includes(l.k)?'psst':'crunch');l.got--;S.stats.snacks++;const p=P[l.k];S.sugar+=p.sug;if(l.k==='cof')S.energy=Math.min(100,S.energy+8);
   toast({lax:'Drank a LaCroix. Zero sugar. That did nothing.',cof:'Ate a coffee pod. Dry. Weirdly, +8 energy.',wat:'Cracked the 24-pack of water. Sugar unchanged. Order short.'}[l.k]||`${p.v||'Ate'} a ${p.sn} off the order. +${p.sug} mg/dL. Now the order's short.`);
   if(p.sug)FX.push({x:S.p.x,y:S.p.y-66,t:1.4,txt:'+'+p.sug+' mg/dL',c:'#7dff9a'});
   if(inBR(S.p))writeup('Ate inventory on the break room camera.')}
@@ -296,15 +297,18 @@ function actState(){if(S.phase!=='play'||paused||S.down||S.scene!=='wh')return n
   if(S.nap)return S.nap.st==='woke'?['Close eyes again','nap']:['Get up','up'];
   if(inNap(S.p))return['Nap on the toilet','nap'];
   const l=bestSnack();return l?['Sneak a '+P[l.k].sn,'snack',S.sugar<80]:null}
-function vendGet(k){const it=VEND.find(v=>v.k===k);if(!it)return;S.stats.vend=(S.stats.vend||0)+1;
+function vendGet(k){const it=VEND.find(v=>v.k===k);if(!it)return;sfx('clunk');if(k==='cel'||k==='coke'||k==='gat')sfx('psst');else sfx('crunch');S.stats.vend=(S.stats.vend||0)+1;
   if(k==='cel'){S.stats.cel=(S.stats.cel||0)+1;const was=!!S.ramp;S.ramp={t:(was?S.ramp.t:0)+(was?14:20)};S.energy=Math.min(100,S.energy+(was?15:35));FX.push({x:S.p.x,y:S.p.y-66,t:1.6,txt:'RAMPAGE',c:'#ff2e7e'});
     toast(was?'Another energy drink. Rampage extended. Your heart is doing a drum solo.':'ENERGY DRINK RAMPAGE. All caffeine, all chaos. Sugar drops fast. Go go go.',1);rockStart();return}
   S.sugar+=it.sug;FX.push({x:S.p.x,y:S.p.y-66,t:1.4,txt:'+'+it.sug+' mg/dL',c:'#7dff9a'});toast(`Grabbed ${it.a}. +${it.sug} mg/dL. Now get out.`)}
 $('vg').innerHTML=VEND.map((v,i)=>`<button data-k="${v.k}" class="${v.k==='cel'?'cel':''}">${v.n}<small>${v.d}</small></button>`).join('');
 $('vg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.atVend||S.vend)return;unlock();S.vend={k:b.dataset.k,t:0};hudT=0});
-let AC=null,music=null;
-function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
-function rockStart(){if(music||!AC)return;try{const a=AC,out=a.createGain();out.gain.setValueAtTime(.0001,a.currentTime);out.gain.exponentialRampToValueAtTime(.32,a.currentTime+.25);out.connect(a.destination);
+let AC=null,music=null,master=null,NB=null,muted=false;try{muted=localStorage.getItem('oer-mute')==='1'}catch(e){}
+function setMute(m){muted=m;try{localStorage.setItem('oer-mute',m?'1':'0')}catch(e){}if(master)master.gain.value=m?0:1}
+function sndBtn(){const b=$('snd');if(!b)return;b.textContent='Sound: '+(muted?'off':'on');b.onclick=()=>{setMute(!muted);unlock();b.textContent='Sound: '+(muted?'off':'on');sfx('pick',0)}}
+function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(!master){master=AC.createGain();master.gain.value=muted?0:1;master.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+function rockStart(){if(music||!AC)return;try{const a=AC,out=a.createGain();out.gain.setValueAtTime(.0001,a.currentTime);out.gain.exponentialRampToValueAtTime(.32,a.currentTime+.25);out.connect(master||a.destination);
   const ws=a.createWaveShaper(),cv2=new Float32Array(1024);for(let i=0;i<1024;i++)cv2[i]=Math.tanh((i/512-1)*7);ws.curve=cv2;const gb=a.createGain();gb.gain.value=.2;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;gb.connect(ws);ws.connect(lp);lp.connect(out);
   const nb=a.createBuffer(1,a.sampleRate*.5,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const st=60/152/4,riff=[40,40,0,40,43,0,45,0,40,40,0,40,46,45,43,0],shift=[0,0,5,3];let step=0,next=a.currentTime+.06;
@@ -315,14 +319,41 @@ function rockStart(){if(music||!AC)return;try{const a=AC,out=a.createGain();out.
     if(i%8===0||i===10)kick(next);if(i===4||i===12)nz(next,.18,1800,'bandpass',.7);nz(next,.04,8000,'highpass',i%2?.1:.2);next+=st;step++}},25);
   music={out,timer}}catch(e){music=null}}
 function rockStop(){if(!music||!AC)return;const m=music;music=null;clearInterval(m.timer);try{const t=AC.currentTime;m.out.gain.cancelScheduledValues(t);m.out.gain.setValueAtTime(Math.max(.0001,m.out.gain.value),t);m.out.gain.exponentialRampToValueAtTime(.0001,t+.5);setTimeout(()=>{try{m.out.disconnect()}catch(e){}},700)}catch(e){}}
+function tone(f,d0,dur,type,vol,f2,lp){const a=AC,t=a.currentTime+d0,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=o;if(lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
+function hiss(d0,dur,f,type,vol,f2){const a=AC,t=a.currentTime+d0,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;fl.type=type||'bandpass';fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(master);s.start(t,Math.random()*.4);s.stop(t+dur+.05)}
+const SFX={
+  pick:n=>{const f=880*2**(([0,2,4,7,9,12][n%6])/12);tone(f,0,.28,'triangle',.22);tone(f*2,0,.12,'sine',.06)},
+  ship:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.085,.3,'triangle',.22));tone(1047,.34,.6,'sine',.12);tone(1568,.34,.5,'sine',.05)},
+  fix:()=>{tone(660,0,.15,'triangle',.18);tone(990,.1,.25,'triangle',.18)},
+  uhoh:(d=0)=>{tone(415,d,.2,'sawtooth',.2,400,1100);tone(311,d+.22,.38,'sawtooth',.2,290,900)},
+  crash:()=>{hiss(0,.6,1200,'lowpass',.55,180);tone(95,0,.35,'sine',.6,40);[.06,.14,.21,.3].forEach(d=>hiss(d,.07,2200,'bandpass',.25))},
+  splash:()=>{hiss(0,.5,3500,'bandpass',.35,500);[0,.12,.2].forEach(d=>tone(1400+Math.random()*900,d,.08,'sine',.06,600))},
+  keys:()=>{for(let i=0;i<7;i++)tone(2800+Math.random()*2600,i*.04,.09,'triangle',.07)},
+  grind:()=>{tone(72,0,.8,'sawtooth',.16,52,600);hiss(0,.8,500,'lowpass',.18)},
+  swap:()=>{tone(300,0,.14,'triangle',.15,520);tone(520,.15,.14,'triangle',.15,300)},
+  knock:()=>{[0,.17,.3].forEach(d=>{tone(150,d,.1,'sine',.6,70);hiss(d,.05,900,'lowpass',.3)})},
+  writeup:()=>{tone(155,0,.5,'square',.12,150,700);tone(148,0,.5,'sawtooth',.08,140,700)},
+  clunk:()=>{tone(120,0,.16,'sine',.5,60);hiss(0,.1,800,'lowpass',.35)},
+  psst:()=>hiss(.05,.4,6000,'highpass',.22,2500),
+  crunch:()=>{for(let i=0;i<4;i++)hiss(i*.075,.06,1800+Math.random()*2400,'bandpass',.35)},
+  found:()=>{SFX.keys();[784,988,1319].forEach((f,i)=>tone(f,.25+i*.08,.28,'triangle',.18))},
+  door:()=>{hiss(0,.45,500,'bandpass',.22,1600);tone(210,0,.35,'triangle',.07,170)},
+  sleep:()=>{tone(523,0,.45,'sine',.1,392);tone(392,.35,.7,'sine',.08,262)},
+  sugar:()=>tone(620,0,1.1,'sine',.16,110),
+  power:()=>tone(700,0,1,'sawtooth',.09,70,1200),
+  end:()=>{[523,659,784,659,1047].forEach((f,i)=>tone(f,i*.14,.35,'triangle',.2))},
+  fired:()=>{[392,370,349,311].forEach((f,i)=>tone(f,i*.26,.45,'square',.09,0,1200))}};
+function sfx(n,...a){if(!AC||!master||muted)return;try{SFX[n](...a)}catch(e){}}
 act.addEventListener('pointerdown',e=>e.stopPropagation());
 act.addEventListener('click',()=>{const a=actState();if(!a)return;
-  if(a[1]==='nap'){if(!S.nap){S.nap={st:'falling',t:0,gm:0,deep:0};Object.assign(S.p,{x:80,y:67,vx:0,vy:0,face:1});hint('Eyes closed. Tottenham comes in every 5 minutes.')}else{S.nap.st='falling';S.nap.t=0}}
+  if(a[1]==='nap'){if(!S.nap){sfx('sleep');S.nap={st:'falling',t:0,gm:0,deep:0};Object.assign(S.p,{x:80,y:67,vx:0,vy:0,face:1});hint('Eyes closed. Tottenham comes in every 5 minutes.')}else{sfx('sleep');S.nap.st='falling';S.nap.t=0}}
   else if(a[1]==='up')S.nap=null;else snack();hudT=0});
 
-function end(why){rockStop();S.phase='over';S.why=why;hold=null;if(S.shipped>best){best=S.shipped;try{localStorage.setItem('oer-best',best)}catch(e){}}showOver()}
+function end(why){rockStop();sfx(why==='fired'?'fired':'end');S.phase='over';S.why=why;hold=null;if(S.shipped>best){best=S.shipped;try{localStorage.setItem('oer-best',best)}catch(e){}}showOver()}
 function start(){rockStop();unlock();S=fresh();S.phase='play';S.order=newOrder();paused=false;ov.hidden=true;FX=[];WC=null;lnKey='';toast('Pick ticket for '+S.order.co+'. Hold and drag toward the glowing racks.')}
-function setPause(on){paused=on;hold=null;if(on)rockStop();else if(S.ramp)rockStart();if(on){ov.hidden=false;ov.innerHTML='<div class="card"><h2>Paused</h2><p class="sub">This is not a break. Breaks are on camera.</p><button class="btn" id="go">Back to work</button></div>';$('go').onclick=()=>setPause(false)}else ov.hidden=true}
+function setPause(on){paused=on;hold=null;if(on)rockStop();else if(S.ramp)rockStart();if(on){ov.hidden=false;ov.innerHTML='<div class="card"><h2>Paused</h2><p class="sub">This is not a break. Breaks are on camera.</p><button class="btn" id="go">Back to work</button><button class="btn2" id="snd"></button></div>';$('go').onclick=()=>setPause(false);sndBtn()}else ov.hidden=true}
 function showTitle(){ov.hidden=false;ov.innerHTML=`<div class="card"><h2>Office Egg Rocket</h2><p class="sub">One shift. ${QUOTA} orders. Too many coworkers.</p><ul class="how">
   <li><b>Hold and drag</b> to walk. You follow your thumb (arrow keys work too).</li>
   <li>Stand at a <b>glowing rack</b> to pick. Full order goes to <b>Pack</b>.</li>
@@ -330,7 +361,7 @@ function showTitle(){ov.hidden=false;ov.innerHTML=`<div class="card"><h2>Office 
   <li>Tired? <b>Nap on the toilet.</b> Tottenham barges in every 5 minutes.</li>
   <li>The <b>break room</b> vending machine is on camera. Grab a snack and go. An <b>energy drink</b> means rampage mode. Three write-ups and you're fired.</li>
   <li>Every door leads to the woods.</li></ul>
-  <button class="btn" id="go">Clock in</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
+  <button class="btn" id="go">Clock in</button><button class="btn2" id="snd"></button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start;sndBtn()}
 function showOver(){const s=S.stats,f=S.why==='fired',times=n=>n===1?'once':n+' times';ov.hidden=false;
   const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Times Tottenham woke you up',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed" from orders',s.snacks],['Vending machine runs',s.vend||0],['Energy drink rampages',s.cel||0],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
   const sub=f?`Fired at ${clock(S.min)}. Eyebrows is already eyeing your locker.`:S.shipped>=QUOTA?'Clocked out at 4:30. Made quota. Same thing tomorrow.':`Clocked out at 4:30. Missed quota by ${QUOTA-S.shipped}. Same thing tomorrow.`;
@@ -522,7 +553,7 @@ function draw(){X=cx;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#26282d';cx.
 
 /* ---------- input + loop ---------- */
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-cv.addEventListener('pointerdown',e=>{if(S.phase!=='play'||paused)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}hold=pt(e);e.preventDefault()});
+cv.addEventListener('pointerdown',e=>{unlock();if(S.phase!=='play'||paused)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}hold=pt(e);e.preventDefault()});
 cv.addEventListener('pointermove',e=>{if(hold)hold=pt(e)});
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>{hold=null});
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
