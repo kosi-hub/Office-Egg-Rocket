@@ -54,6 +54,17 @@ h1{flex:1;margin:0;font:900 19px/1 'Big Shoulders Stencil Display',Impact,sans-s
 .go{font-weight:800;color:var(--green);font-size:13px}
 .flags span{background:var(--red);color:#fff;font-size:13px;font-weight:700;border-radius:4px;padding:0 7px;line-height:22px}
 .note{display:none;margin:0;font-size:13px;color:var(--muted)}
+.vend{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(23,19,15,.95);border:2px solid var(--ink);border-radius:10px;padding:8px;color:#fff}
+.vend p{margin:0 0 6px;font:800 14px Archivo,sans-serif;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vend p span{color:#ff9a9a;font-weight:700;font-size:13px}
+.vg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vg button{min-height:50px;border:2px solid var(--ink);border-radius:8px;background:var(--label);color:var(--ink);font:800 15px/1.1 Archivo,sans-serif;padding:4px;cursor:pointer;touch-action:manipulation}
+.vg button small{display:block;font-weight:600;font-size:13px;color:var(--muted);margin-top:2px}
+.vg button.cel{background:linear-gradient(135deg,#ff2e7e,#ff6a13);color:#fff}
+.vg button.cel small{color:#fff}
+.vg button:active{transform:translateY(2px)}
+.vending #toasts{top:10px;bottom:auto}
+.flags span.rmp{background:#ff2e7e}
 .slip.stamp::after{content:'SHIPPED';position:absolute;right:4px;top:3px;font:900 24px/1 'Big Shoulders Stencil Display',Impact,sans-serif;color:var(--red);border:3px solid var(--red);padding:1px 6px;border-radius:4px;transform:rotate(-6deg);background:rgba(255,253,246,.92);animation:stamp .3s ease-out}
 @keyframes stamp{from{transform:rotate(-6deg) scale(1.8);opacity:0}}
 .stage{position:relative;background:#26282d;border:2px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 var(--kraft2);touch-action:none}
@@ -108,6 +119,7 @@ h1{flex:1;margin:0;font:900 19px/1 'Big Shoulders Stencil Display',Impact,sans-s
     <canvas id="cv" aria-label="Warehouse floor. Hold and drag to walk."></canvas>
     <div id="toasts" aria-live="polite"></div>
     <button id="act" hidden></button>
+    <div id="vend" class="vend" hidden><p>Vending machine <span>You're on camera. Be quick.</span></p><div class="vg" id="vg"></div></div>
     <div id="ov" class="ov" hidden></div>
   </main>
 </div>
@@ -131,7 +143,7 @@ const P={
 const KEYS0=['gat','lax','chz','cer','trl','gra','cof','pop','wat'];
 const CO=['Kestrel Law LLP','Brightline Dental','Hollis & Grant Accounting','Pinewood Pediatrics','Tidewater Software','Marlow Insurance Group','Copperleaf Architects','Fennimore Realty','Northgate Credit Union','Juniper Health Partners','Alder & Finch Consulting','Bluewater Logistics (another warehouse??)'];
 const NOTES=['Note: the CEO only drinks the blue Gatorade.','Note: NO cherry LaCroix. We are serious.','Note: last order was missing Cheez-Its. HR got involved.','Deliver to the 4th floor kitchen. Elevator is broken.','Note: please stop sending trail mix with raisins.','Rush order. Board meeting at noon.','Note: someone keeps hoarding the granola. Send extra.','Deliver to: the "Fun Committee."','Note: whoever packed the last one, it was perfect.','Note: please write "you got this" on the box.'];
-const VEND=[['a honey bun',45],['a can of Coke',40],['a Snickers',35],['a Gatorade',35],['a bag of Doritos',20],['peanut butter crackers',20]];
+const VEND=[{k:'cel',n:'Energy drink',d:'Rampage mode',sug:0},{k:'coke',n:'Coke',a:'a Coke',d:'+40 sugar',sug:40},{k:'bun',n:'Honey bun',a:'a honey bun',d:'+45 sugar',sug:45},{k:'snk',n:'Snickers',a:'a Snickers',d:'+35 sugar',sug:35},{k:'gat',n:'Gatorade',a:'a Gatorade',d:'+35 sugar',sug:35},{k:'dor',n:'Doritos',a:'a bag of Doritos',d:'+20 sugar',sug:20}];
 const BARGE=['Oh. My bad.','Yo, is this one broken?','Anybody in here??','*jiggles handle for ten seconds*','You good in there?','Sorry sorry sorry','Bro, you been in here forever.','Why is the light off?','Is that snoring?'];
 const ME={skin:'#f6e2d6',hair:'#121212',style:'long',shirt:'#3d4250',vest:'#d8ff2a',round:1.32};
 const JAM={skin:'#a86f4c',hair:'#1b1b1b',style:'cap',cap:'#d0302b',shirt:'#2c3e57',vest:'#ff7a1a',round:1.05};
@@ -162,7 +174,7 @@ const clock=m=>{const h=8+Math.floor(m/60),mm=Math.floor(m%60);return`${(h+11)%1
 function fresh(){return{phase:'title',scene:'wh',t:0,min:0,p:{x:300,y:640,vx:0,vy:0,face:1,walk:0},energy:100,sugar:120,writeups:0,order:null,shipped:0,units:0,
   nap:null,bayMap:KEYS0.slice(),spills:[],puddles:[],baler:{jam:false,prog:0},keysOut:false,woods:null,evT:12,brk:0,pack:0,pickT:0,doorCD:0,down:null,barge:null,busy:null,lastCo:'',why:'',
   npc:{jam:{x:375,y:745,home:[375,745],path:[],task:null,face:-1,walk:0,say:null},brw:{x:205,y:705,home:[205,705],path:[],task:null,face:1,walk:0,say:null}},
-  stats:{woken:0,deep:0,flips:0,woods:0,woodsSec:0,snacks:0,burritos:0,vend:0}}}
+  stats:{woken:0,deep:0,flips:0,woods:0,woodsSec:0,snacks:0,burritos:0,vend:0,cel:0}}}
 function titleState(){const s=fresh();Object.assign(s,{min:162,energy:58,sugar:84,shipped:3,writeups:1,spills:[{x:148,y:330,w:92,h:60,prog:0,k:'chz'}],puddles:[{x:406,y:430,r:38,life:1e9}],baler:{jam:true,prog:0}});
   s.p={x:300,y:612,vx:0,vy:0,face:-1,walk:0};Object.assign(s.npc.jam,{x:194,y:414,say:{txt:'…whoops.',t:1e9}});Object.assign(s.npc.brw,{x:540,y:660,face:1,say:{txt:'*winds up throw*',t:1e9}});return s}
 function newOrder(){const n=Math.min(5,3+Math.floor(S.shipped/3)),fork=S.shipped>0&&Math.random()<.4,pool=KEYS0.filter(k=>!P[k].fork).sort(()=>Math.random()-.5),ks=pool.slice(0,fork?n-1:n);if(fork)ks.push('wat');
@@ -177,22 +189,23 @@ function writeup(m){S.writeups++;toast(m+` Write-up ${S.writeups} of 3.`,1);if(S
 function hit(x,y){
   if(S.scene==='woods'){if(x<PR||y<PR||x>WD-PR||y>WD-30)return true;for(const t of woods().trees){const dx=x-t.x,dy=y-t.y,r=t.r*.32+PR;if(dx*dx+dy*dy<r*r)return true}return false}
   if(x<PR||y<PR||x>WW-PR||y>WH-PR)return true;for(const o of OB)if(circRect(x,y,PR,o))return true;return false}
-function spd(){let m=1;if(S.energy<30)m*=.8;if(S.energy<12)m*=.75;if(S.sugar<70)m*=.82;if(S.sugar<55)m*=.78;if(S.sugar>200)m*=.8;if(S.scene==='wh'&&inSpill(S.p))m*=.38;return m}
+function spd(){let m=1;if(S.energy<30)m*=.8;if(S.energy<12)m*=.75;if(S.sugar<70)m*=.82;if(S.sugar<55)m*=.78;if(S.sugar>200)m*=.8;if(S.ramp)m*=1.55;if(S.scene==='wh'&&inSpill(S.p))m*=.38;return m}
 function bayAt(p){for(let i=0;i<9;i++){const r=bayRect(i);if(p.y>=r.y&&p.y<=r.y+r.h&&((p.x>=r.x-36&&p.x<r.x)||(p.x>r.x+r.w&&p.x<=r.x+r.w+36)))return i}return -1}
 function route(a,b){return a.y>575&&b.y>575?[{x:b.x,y:b.y}]:[{x:a.x,y:598},{x:b.x,y:598},{x:b.x,y:b.y}]}
 
 function update(dt){
   S.t+=dt;S.min+=dt*RATE;if(S.min>=SHIFT){S.min=SHIFT;return end('shift')}
   const asleep=S.nap&&S.nap.st==='asleep';
-  if(!asleep)S.energy-=dt*.6*(S.sugar>200?1.5:1);
-  S.sugar-=dt*.12;S.energy=clamp(S.energy,0,100);S.sugar=clamp(S.sugar,20,320);
+  if(S.ramp&&(S.ramp.t-=dt)<=0){S.ramp=null;S.energy=Math.max(5,S.energy-30);rockStop();toast('The energy drink wore off. You feel like wet cardboard. −30 energy.',1)}
+  if(!asleep&&!S.ramp)S.energy-=dt*.6*(S.sugar>200?1.5:1);
+  S.sugar-=dt*(S.ramp?1.3:.12);S.energy=clamp(S.energy,0,100);S.sugar=clamp(S.sugar,20,320);
   if(S.barge&&(S.barge.t-=dt)<=0)S.barge=null;
   S.puddles.forEach(u=>u.life-=dt);S.puddles=S.puddles.filter(u=>u.life>0);
   if(S.order&&S.order.done&&(S.order.w-=dt)<=0)S.order=newOrder();
   npcTick(dt);
   if(S.down){if((S.down.t-=dt)<=0)S.down=null;move(dt);return}
   if(S.energy<=0&&!S.nap){S.down={t:5,w:'floor'};S.energy=30;writeup('You fell asleep standing up in '+aisle(S.p.x,S.p.y)+'. Supervisor saw.');if(S.phase!=='play')return}
-  if(S.sugar<=40){S.down={t:6,w:'crash'};S.nap=null;S.sugar=95;toast('Sugar crashed. Sat on a pallet eating glucose tabs till the room stopped spinning.',1)}
+  if(S.sugar<=40){if(S.ramp){S.ramp=null;rockStop()}S.down={t:6,w:'crash'};S.nap=null;S.sugar=95;toast('Sugar crashed. Sat on a pallet eating glucose tabs till the room stopped spinning.',1)}
   napTick(dt);move(dt);interact(dt);events(dt)}
 
 function napTick(dt){const n=S.nap;if(!n)return;n.t+=dt;n.gm+=dt*RATE;
@@ -215,26 +228,25 @@ function move(dt){
   const s=Math.hypot(p.vx,p.vy);p.walk=s>20?p.walk+s*dt:0;if(Math.abs(p.vx)>12)p.face=Math.sign(p.vx)}
 
 function interact(dt){
-  const p=S.p;S.busy=null;
+  const p=S.p;S.busy=null;S.atVend=false;
   if(S.scene==='woods')return woodsTick(dt);
   if(S.nap||!S.order)return;
-  if(inBR(p)){hint("Break room. You're on camera. Grab something from the vending machine and get out fast.");S.brk+=dt/4;
-    if(p.x>336&&p.y<104){S.vend=(S.vend||0)+dt/1.1;S.busy={l:'Grabbing a snack',v:S.vend};
-      if(S.vend>=1){S.vend=0;const g=pick(VEND);S.sugar+=g[1];S.stats.vend=(S.stats.vend||0)+1;FX.push({x:p.x,y:p.y-66,t:1.4,txt:'+'+g[1]+' mg/dL',c:'#7dff9a'});toast(`Grabbed ${g[0]} from the vending machine. +${g[1]} mg/dL. Now get out.`)}}else S.vend=0;
-    if(S.brk>=1){S.brk=0;S.vend=0;p.x=285;p.y=192;p.vx=p.vy=0;writeup('Supervisor saw you hanging out in the break room on camera.');return}}
-  else{S.brk=Math.max(0,S.brk-dt*2);S.vend=0}
-  const sp=inSpill(p);if(sp){sp.prog+=dt/2.4;S.busy={l:'Restacking',v:sp.prog};if(sp.prog>=1){S.spills.splice(S.spills.indexOf(sp),1);toast('Pallet restacked. Jamal says "my bad."')}}
-  if(S.baler.jam&&p.x>440&&p.y<168&&p.y>96){S.baler.prog+=dt/2.4;S.busy={l:'Unjamming baler',v:S.baler.prog};if(S.baler.prog>=1){S.baler={jam:false,prog:0};toast('Burrito removed from the baler. Do not ask what it touched.')}}
+  if(inBR(p)){hint("Break room. You're on camera. Hit the vending machine and get out.");S.brk+=dt/7;
+    if(p.x>336&&p.y<104){S.atVend=true;if(S.vend&&typeof S.vend==='object'){S.vend.t+=dt;S.busy={l:'Vending…',v:S.vend.t/.7};if(S.vend.t>=.7){const k=S.vend.k;S.vend=null;vendGet(k)}}}else S.vend=null;
+    if(S.brk>=1){S.brk=0;S.vend=null;p.x=285;p.y=192;p.vx=p.vy=0;writeup('Supervisor saw you hanging out in the break room on camera.');return}}
+  else{S.brk=Math.max(0,S.brk-dt*2);S.vend=null}
+  const sp=inSpill(p);if(sp){sp.prog+=dt/(S.ramp?1:2.4);S.busy={l:'Restacking',v:sp.prog};if(sp.prog>=1){S.spills.splice(S.spills.indexOf(sp),1);toast('Pallet restacked. Jamal says "my bad."')}}
+  if(S.baler.jam&&p.x>440&&p.y<168&&p.y>96){S.baler.prog+=dt/(S.ramp?1:2.4);S.busy={l:'Unjamming baler',v:S.baler.prog};if(S.baler.prog>=1){S.baler={jam:false,prog:0};toast('Burrito removed from the baler. Do not ask what it touched.')}}
   if(S.order.done)return;
   const b=bayAt(p);let picking=false;
   if(b>=0){const k=S.bayMap[b],l=S.order.lines.find(l=>l.k===k&&l.got<l.need);
     if(l){if(P[k].fork&&S.keysOut)hint('Water is up top. The forklift keys are in the woods. Go out any door.');
-      else{picking=true;S.pickT+=dt;S.busy={l:'Picking '+P[k].n,v:S.pickT/.3};if(S.pickT>=.3){S.pickT=0;l.got++;S.units++;FX.push({x:p.x,y:p.y-66,t:1,txt:'+1 '+P[k].n,c:'#d8ff2a'})}}}}
+      else{const PT=S.ramp?.1:.3;picking=true;S.pickT+=dt;S.busy={l:'Picking '+P[k].n,v:S.pickT/PT};if(S.pickT>=PT){S.pickT=0;l.got++;S.units++;FX.push({x:p.x,y:p.y-66,t:1,txt:'+1 '+P[k].n,c:'#d8ff2a'})}}}}
   if(!picking)S.pickT=0;
   if(circRect(p.x,p.y,PR+22,PACK)){const left=S.order.lines.filter(l=>l.got<l.need);
     if(left.length){S.pack=0;hint('Still need '+left.map(l=>(l.need-l.got)+' '+P[l.k].n).join(', ')+'.')}
     else if(S.baler.jam){S.pack=0;hint("Baler's jammed, so there's nowhere for the cardboard. Clear it first (top right).")}
-    else{S.pack+=dt/1.8;S.busy={l:'Packing',v:S.pack};if(S.pack>=1)ship()}}else S.pack=0;
+    else{S.pack+=dt/(S.ramp?.8:1.8);S.busy={l:'Packing',v:S.pack};if(S.pack>=1)ship()}}else S.pack=0;
   if(S.doorCD>0)S.doorCD-=dt;
   else if(p.y>838&&p.x>466&&p.x<564)goOut('dock');
   else if(p.x>579&&p.y>612&&p.y<698)goOut('back')}
@@ -280,27 +292,47 @@ function snack(){const l=bestSnack();if(!l)return;l.got--;S.stats.snacks++;const
   if(p.sug)FX.push({x:S.p.x,y:S.p.y-66,t:1.4,txt:'+'+p.sug+' mg/dL',c:'#7dff9a'});
   if(inBR(S.p))writeup('Ate inventory on the break room camera.')}
 function actState(){if(S.phase!=='play'||paused||S.down||S.scene!=='wh')return null;
+  if(S.atVend)return null;
   if(S.nap)return S.nap.st==='woke'?['Close eyes again','nap']:['Get up','up'];
   if(inNap(S.p))return['Nap on the toilet','nap'];
   const l=bestSnack();return l?['Sneak a '+P[l.k].sn,'snack',S.sugar<80]:null}
+function vendGet(k){const it=VEND.find(v=>v.k===k);if(!it)return;S.stats.vend=(S.stats.vend||0)+1;
+  if(k==='cel'){S.stats.cel=(S.stats.cel||0)+1;const was=!!S.ramp;S.ramp={t:(was?S.ramp.t:0)+(was?14:20)};S.energy=Math.min(100,S.energy+(was?15:35));FX.push({x:S.p.x,y:S.p.y-66,t:1.6,txt:'RAMPAGE',c:'#ff2e7e'});
+    toast(was?'Another energy drink. Rampage extended. Your heart is doing a drum solo.':'ENERGY DRINK RAMPAGE. All caffeine, all chaos. Sugar drops fast. Go go go.',1);rockStart();return}
+  S.sugar+=it.sug;FX.push({x:S.p.x,y:S.p.y-66,t:1.4,txt:'+'+it.sug+' mg/dL',c:'#7dff9a'});toast(`Grabbed ${it.a}. +${it.sug} mg/dL. Now get out.`)}
+$('vg').innerHTML=VEND.map((v,i)=>`<button data-k="${v.k}" class="${v.k==='cel'?'cel':''}">${v.n}<small>${v.d}</small></button>`).join('');
+$('vg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.atVend||S.vend)return;unlock();S.vend={k:b.dataset.k,t:0};hudT=0});
+let AC=null,music=null;
+function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+function rockStart(){if(music||!AC)return;try{const a=AC,out=a.createGain();out.gain.setValueAtTime(.0001,a.currentTime);out.gain.exponentialRampToValueAtTime(.32,a.currentTime+.25);out.connect(a.destination);
+  const ws=a.createWaveShaper(),cv2=new Float32Array(1024);for(let i=0;i<1024;i++)cv2[i]=Math.tanh((i/512-1)*7);ws.curve=cv2;const gb=a.createGain();gb.gain.value=.2;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;gb.connect(ws);ws.connect(lp);lp.connect(out);
+  const nb=a.createBuffer(1,a.sampleRate*.5,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const st=60/152/4,riff=[40,40,0,40,43,0,45,0,40,40,0,40,46,45,43,0],shift=[0,0,5,3];let step=0,next=a.currentTime+.06;
+  const chord=(t,m,len)=>{for(const iv of[0,7,12]){const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=440*2**((m+iv-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(gb);o.start(t);o.stop(t+len+.02)}};
+  const kick=t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(out);o.start(t);o.stop(t+.3)};
+  const nz=(t,len,f,type,v)=>{const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=nb;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(fl);fl.connect(g);g.connect(out);s.start(t);s.stop(t+len+.02)};
+  const timer=setInterval(()=>{while(next<a.currentTime+.12){const i=step%16,bar=Math.floor(step/16)%4,m=riff[i];if(m)chord(next,m+shift[bar],riff[(i+1)%16]?st*.85:st*1.8);
+    if(i%8===0||i===10)kick(next);if(i===4||i===12)nz(next,.18,1800,'bandpass',.7);nz(next,.04,8000,'highpass',i%2?.1:.2);next+=st;step++}},25);
+  music={out,timer}}catch(e){music=null}}
+function rockStop(){if(!music||!AC)return;const m=music;music=null;clearInterval(m.timer);try{const t=AC.currentTime;m.out.gain.cancelScheduledValues(t);m.out.gain.setValueAtTime(Math.max(.0001,m.out.gain.value),t);m.out.gain.exponentialRampToValueAtTime(.0001,t+.5);setTimeout(()=>{try{m.out.disconnect()}catch(e){}},700)}catch(e){}}
 act.addEventListener('pointerdown',e=>e.stopPropagation());
 act.addEventListener('click',()=>{const a=actState();if(!a)return;
   if(a[1]==='nap'){if(!S.nap){S.nap={st:'falling',t:0,gm:0,deep:0};Object.assign(S.p,{x:80,y:67,vx:0,vy:0,face:1});hint('Eyes closed. Tottenham comes in every 5 minutes.')}else{S.nap.st='falling';S.nap.t=0}}
   else if(a[1]==='up')S.nap=null;else snack();hudT=0});
 
-function end(why){S.phase='over';S.why=why;hold=null;if(S.shipped>best){best=S.shipped;try{localStorage.setItem('oer-best',best)}catch(e){}}showOver()}
-function start(){S=fresh();S.phase='play';S.order=newOrder();paused=false;ov.hidden=true;FX=[];WC=null;lnKey='';toast('Pick ticket for '+S.order.co+'. Hold and drag toward the glowing racks.')}
-function setPause(on){paused=on;hold=null;if(on){ov.hidden=false;ov.innerHTML='<div class="card"><h2>Paused</h2><p class="sub">This is not a break. Breaks are on camera.</p><button class="btn" id="go">Back to work</button></div>';$('go').onclick=()=>setPause(false)}else ov.hidden=true}
+function end(why){rockStop();S.phase='over';S.why=why;hold=null;if(S.shipped>best){best=S.shipped;try{localStorage.setItem('oer-best',best)}catch(e){}}showOver()}
+function start(){rockStop();unlock();S=fresh();S.phase='play';S.order=newOrder();paused=false;ov.hidden=true;FX=[];WC=null;lnKey='';toast('Pick ticket for '+S.order.co+'. Hold and drag toward the glowing racks.')}
+function setPause(on){paused=on;hold=null;if(on)rockStop();else if(S.ramp)rockStart();if(on){ov.hidden=false;ov.innerHTML='<div class="card"><h2>Paused</h2><p class="sub">This is not a break. Breaks are on camera.</p><button class="btn" id="go">Back to work</button></div>';$('go').onclick=()=>setPause(false)}else ov.hidden=true}
 function showTitle(){ov.hidden=false;ov.innerHTML=`<div class="card"><h2>Office Egg Rocket</h2><p class="sub">One shift. ${QUOTA} orders. Too many coworkers.</p><ul class="how">
   <li><b>Hold and drag</b> to walk. You follow your thumb (arrow keys work too).</li>
   <li>Stand at a <b>glowing rack</b> to pick. Full order goes to <b>Pack</b>.</li>
   <li>Every coworker stunt drops your <b>blood sugar</b>. Sneak a snack off the order. Now it's short.</li>
   <li>Tired? <b>Nap on the toilet.</b> Tottenham barges in every 5 minutes.</li>
-  <li>The <b>break room</b> vending machine is free sugar, but it's on camera. Grab it and get out fast. Three write-ups and you're fired.</li>
+  <li>The <b>break room</b> vending machine is on camera. Grab a snack and go. An <b>energy drink</b> means rampage mode. Three write-ups and you're fired.</li>
   <li>Every door leads to the woods.</li></ul>
   <button class="btn" id="go">Clock in</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
 function showOver(){const s=S.stats,f=S.why==='fired',times=n=>n===1?'once':n+' times';ov.hidden=false;
-  const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Times Tottenham woke you up',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed" from orders',s.snacks],['Vending machine runs',s.vend||0],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
+  const rows=[['Orders shipped',S.shipped+' / '+QUOTA],['Units picked',S.units],['Times Tottenham woke you up',times(s.woken)],['Deepest sleep reached',Math.round(s.deep*100)+'%'],['Pallets Jamal flipped',s.flips],['Trips to the woods',s.woods],['Time lost in the woods',Math.round(s.woodsSec*RATE)+' min'],['Snacks "borrowed" from orders',s.snacks],['Vending machine runs',s.vend||0],['Energy drink rampages',s.cel||0],['Burritos pulled from the baler',s.burritos],['Write-ups',S.writeups+' / 3']];
   const sub=f?`Fired at ${clock(S.min)}. Eyebrows is already eyeing your locker.`:S.shipped>=QUOTA?'Clocked out at 4:30. Made quota. Same thing tomorrow.':`Clocked out at 4:30. Missed quota by ${QUOTA-S.shipped}. Same thing tomorrow.`;
   ov.innerHTML=`<div class="card"><h2>${f?"You're fired":'Shift over'}</h2><p class="sub">${sub}</p><dl class="stats">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><button class="btn" id="go">Clock in again</button>${best?`<p class="best">Best shift: ${best} orders</p>`:''}</div>`;$('go').onclick=start}
 $('pz').onclick=()=>{if(S.phase==='play')setPause(!paused);hudT=0};
@@ -315,12 +347,14 @@ function hud(){
   [...$('wu').querySelectorAll('i')].forEach((e,i)=>e.classList.toggle('on',i<S.writeups));
   const o=S.order,fl=[];
   if(S.baler.jam)fl.push('Baler jammed: packing is down');if(S.keysOut)fl.push('Forklift keys: in the woods');S.spills.forEach(s=>fl.push('Pallet flipped in '+aisle(s.x+46,s.y+30)));
-  const key=JSON.stringify([o,fl]);
+  const rt=S.ramp?`<span class="rmp">Rampage ${Math.ceil(S.ramp.t)}s</span>`:'';
+  const key=JSON.stringify([o,fl,rt]);
   if(key!==lnKey){lnKey=key;
     if(o){$('coV').textContent=o.co;$('ntV').textContent=o.note;const all=o.lines.every(l=>l.got>=l.need);
       $('lnV').innerHTML=o.lines.map(l=>`<span class="ln${l.got>=l.need?' ok':''}"><b>${l.got}/${l.need}</b> ${P[l.k].n}${P[l.k].fork?'<em>forklift</em>':''}</span>`).join('')+(all&&!o.done?'<span class="go">All picked. Take it to Pack.</span>':'');
       $('slip').classList.toggle('stamp',!!o.done)}
-    $('flV').innerHTML=fl.map(f=>`<span>${f}</span>`).join('')}
+    $('flV').innerHTML=rt+fl.map(f=>`<span>${f}</span>`).join('')}
+  const sv=S.phase==='play'&&!paused&&S.scene==='wh'&&!!S.atVend&&!S.vend;if($('vend').hidden===sv){$('vend').hidden=!sv;stage.classList.toggle('vending',sv)}
   const a=actState(),ak=a?a.join('|'):'';if(ak!==act.dataset.k){act.dataset.k=ak;act.hidden=!a;if(a){act.textContent=a[0];act.classList.toggle('urgent',!!a[2])}}
   stage.classList.toggle('out',S.scene==='woods');{const v=view();stage.classList.toggle('tb',S.scene==='wh'&&S.phase==='play'&&v.oy+S.p.y*v.s<ch*.42)}$('pz').textContent=paused?'Resume':'Pause';$('pz').disabled=S.phase!=='play'}
 
@@ -431,6 +465,7 @@ function drawWH(v){const s=v.s;ensureCache(s);X.drawImage(cache,0,0,WW,WH);
   if(S.phase==='play'&&S.energy<30&&!S.nap&&Math.sin(T*1.3)>.75)me.yawn=1;
   const J=S.npc.jam,B=S.npc.brw,ppl=[[p.x,p.y,me],[J.x,J.y,{...JAM,face:J.face,walk:J.path.length?J.walk:0}],[B.x,B.y,{...BRW,face:B.face,walk:B.path.length?B.walk:0}]];
   if(S.barge)ppl.push([75,178,{...BRG,face:-1}]);
+  if(S.ramp){C(p.x,p.y-22,30+3*Math.sin(T*16),'rgba(255,46,126,.28)');if(Math.hypot(p.vx,p.vy)>40)for(const [f,a] of[[.1,.16],[.055,.3]]){X.globalAlpha=a;person(p.x-p.vx*f,p.y-p.vy*f,{...me,walk:0});X.globalAlpha=1}}
   ppl.sort((a,b)=>a[1]-b[1]).forEach(q=>person(q[0],q[1],q[2]));
   if(J.say)bubble(s,J.x,J.y-58,'Jamal: '+J.say.txt,WW);if(B.say)bubble(s,B.x,B.y-58,'Eyebrows: '+B.say.txt,WW);if(S.barge)bubble(s,75,124,'Tottenham: '+S.barge.l,WW);
   if(S.keysOut)bubble(s,262,722,'No keys',WW);if(S.down)bubble(s,p.x,p.y-40,S.down.w==='crash'?'…sugar…':'zzz',WW)}
@@ -477,7 +512,9 @@ function overlays(v){const c=cx,p=S.p,px=v.ox+p.x*v.s,py=v.oy+p.y*v.s;c.lineJoin
   if(S.scene==='wh'&&S.brk>0){const bw=110,bx=clamp(px-bw/2,8,cw-bw-8),by=py+12;c.fillStyle='rgba(23,19,15,.88)';c.beginPath();c.roundRect(bx-8,by-4,bw+16,38,6);c.fill();c.fillStyle=Math.sin(T*8)>0?'#ff3b3b':'#ff9a9a';c.beginPath();c.arc(bx+5,by+8,4.5,0,7);c.fill();
     c.fillStyle='#fff';c.font='700 13px Archivo,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('On camera',bx+15,by+8);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(bx,by+20,bw,8);c.fillStyle='#ff3b3b';c.fillRect(bx,by+20,bw*clamp(S.brk,0,1),8)}
   c.font='800 15px Archivo,sans-serif';c.textAlign='center';c.textBaseline='middle';for(const f of FX){const x=v.ox+f.x*v.s,y=v.oy+f.y*v.s;c.globalAlpha=Math.min(1,f.t);c.lineWidth=4;c.strokeStyle='rgba(20,18,14,.85)';c.strokeText(f.txt,x,y);c.fillStyle=f.c;c.fillText(f.txt,x,y)}c.globalAlpha=1;
-  if(S.energy<30){const g=c.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.25,cw/2,ch/2,Math.max(cw,ch)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${(30-S.energy)/30*.75})`);c.fillStyle=g;c.fillRect(0,0,cw,ch)}
+  if(S.ramp){const beat=(T*152/60)%1;c.strokeStyle=`rgba(255,46,126,${.95-beat*.65})`;c.lineWidth=10;c.strokeRect(5,5,cw-10,ch-10);
+    c.font='900 30px "Big Shoulders Stencil Display",Impact,sans-serif';c.textAlign='left';c.textBaseline='alphabetic';const tx='RAMPAGE '+Math.ceil(S.ramp.t);c.lineWidth=6;c.strokeStyle='#17130f';c.strokeText(tx,16,ch-18);c.fillStyle=beat<.5?'#ff2e7e':'#ffd23f';c.fillText(tx,16,ch-18)}
+  if(S.energy<30&&!S.ramp){const g=c.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.25,cw/2,ch/2,Math.max(cw,ch)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${(30-S.energy)/30*.75})`);c.fillStyle=g;c.fillRect(0,0,cw,ch)}
   if(S.sugar<70){const g=c.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.3,cw/2,ch/2,Math.max(cw,ch)*.75);g.addColorStop(0,'rgba(200,20,20,0)');g.addColorStop(1,`rgba(200,20,20,${(70-S.sugar)/30*.45})`);c.fillStyle=g;c.fillRect(0,0,cw,ch)}}
 function draw(){X=cx;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#26282d';cx.fillRect(0,0,cw,ch);const v=view();let sx=0,sy=0;
   if(S.phase==='play'&&!paused&&S.sugar<70){const a=(70-S.sugar)/30*2.4;sx=(Math.random()-.5)*a;sy=(Math.random()-.5)*a}
@@ -489,7 +526,7 @@ cv.addEventListener('pointerdown',e=>{if(S.phase!=='play'||paused)return;try{cv.
 cv.addEventListener('pointermove',e=>{if(hold)hold=pt(e)});
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>{hold=null});
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(k&&S.phase==='play'){keys[k]=1;e.preventDefault()}if(e.key===' '&&!act.hidden){act.click();e.preventDefault()}});
+addEventListener('keydown',e=>{const k=KM[e.key];if(k&&S.phase==='play'){keys[k]=1;e.preventDefault()}if(e.key===' '&&!act.hidden){act.click();e.preventDefault()}if(!$('vend').hidden&&e.key>='1'&&e.key<='6'){const b=$('vg').children[+e.key-1];if(b)b.click()}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
 function resize(){const r=stage.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cacheKey=''}
 const stageObserver=new ResizeObserver(resize);stageObserver.observe(stage);
